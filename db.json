@@ -1,0 +1,143 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "fullName": "John Doe",
+      "email": "john@example.com",
+      "phone": "+2348012345678",
+      "password": "password123",
+      "address": "123 Main Street, Lagos, Nigeria",
+      "walletBalance": 50000.00,
+      "joinDate": "2024-01-01",
+      "createdAt": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "fullName": "Jane Smith",
+      "email": "jane@example.com",
+      "phone": "+2348098765432",
+      "password": "password123",
+      "address": "456 Oak Avenue, Abuja, Nigeria",
+      "walletBalance": 75000.00,
+      "joinDate": "2024-01-05",
+      "createdAt": "2024-01-05T00:00:00Z"
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "userId": 1,
+      "type": "transfer",
+      "category": "sent",
+      "amount": 5000.00,
+      "recipient": "Jane Smith",
+      "recipientAccount": "9876543210",
+      "bank": "GTBank",
+      "description": "Payment for services",
+      "date": "2024-01-15",
+      "time": "10:30 AM",
+      "status": "completed",
+      "createdAt": "2024-01-15T10:30:00Z"
+    },
+    {
+      "id": 2,
+      "userId": 1,
+      "type": "transfer",
+      "category": "received",
+      "amount": 10000.00,
+      "sender": "Mike Johnson",
+      "senderAccount": "1234567890",
+      "bank": "Access Bank",
+      "description": "Refund payment",
+      "date": "2024-01-14",
+      "time": "02:15 PM",
+      "status": "completed",
+      "createdAt": "2024-01-14T14:15:00Z"
+    },
+    {
+      "id": 3,
+      "userId": 1,
+      "type": "airtime",
+      "category": "purchase",
+      "amount": 500.00,
+      "network": "MTN",
+      "phoneNumber": "08012345678",
+      "date": "2024-01-13",
+      "time": "09:00 AM",
+      "status": "completed",
+      "createdAt": "2024-01-13T09:00:00Z"
+    },
+    {
+      "id": 4,
+      "userId": 1,
+      "type": "bills",
+      "category": "payment",
+      "amount": 2500.00,
+      "billType": "Electricity",
+      "customerId": "1234567890",
+      "provider": "AEDC",
+      "date": "2024-01-12",
+      "time": "04:45 PM",
+      "status": "completed",
+      "createdAt": "2024-01-12T16:45:00Z"
+    },
+    {
+      "id": 5,
+      "userId": 1,
+      "type": "transfer",
+      "category": "sent",
+      "amount": 3000.00,
+      "recipient": "Mike Johnson",
+      "recipientAccount": "1122334455",
+      "bank": "Zenith Bank",
+      "description": "Monthly allowance",
+      "date": "2024-01-11",
+      "time": "11:20 AM",
+      "status": "pending",
+      "createdAt": "2024-01-11T11:20:00Z"
+    },
+    {
+      "id": 6,
+      "userId": 2,
+      "type": "transfer",
+      "category": "received",
+      "amount": 5000.00,
+      "sender": "John Doe",
+      "senderAccount": "9876543210",
+      "bank": "GTBank",
+      "description": "Payment for services",
+      "date": "2024-01-15",
+      "time": "10:30 AM",
+      "status": "completed",
+      "createdAt": "2024-01-15T10:30:00Z"
+    },
+    {
+      "id": 7,
+      "userId": 1,
+      "type": "airtime",
+      "category": "purchase",
+      "amount": 1000.00,
+      "network": "Airtel",
+      "phoneNumber": "08123456789",
+      "date": "2024-01-10",
+      "time": "03:30 PM",
+      "status": "completed",
+      "createdAt": "2024-01-10T15:30:00Z"
+    },
+    {
+      "id": 8,
+      "userId": 1,
+      "type": "bills",
+      "category": "payment",
+      "amount": 3500.00,
+      "billType": "Cable TV",
+      "customerId": "9988776655",
+      "provider": "DSTV",
+      "date": "2024-01-09",
+      "time": "08:15 AM",
+      "status": "completed",
+      "createdAt": "2024-01-09T08:15:00Z"
+    }
+  ]
+}
+
