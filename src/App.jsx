@@ -15,37 +15,47 @@ import Airtime from "./pages/Airtime";
 import Bills from "./pages/Bills";
 import TransactionHistory from "./pages/TransactionHistory";
 import Profile from "./pages/Profile";
+// Import API function to get user data
+import { getUserById } from "./utils/api";
 
 // Protected Route Component
+// This component checks if a user is logged in before showing protected pages
+// If no user is logged in, it redirects to the login page
 const ProtectedRoute = ({ children }) => {
-  const user = JSON.parse(localStorage.getItem("user") || "null");
-  return user ? children : <Navigate to="/login" />;
+  // Check if user ID exists in sessionStorage
+  // sessionStorage is temporary storage that clears when browser closes
+  const userId = sessionStorage.getItem("userId");
+
+  // If userId exists, show the protected page, otherwise go to login
+  return userId ? children : <Navigate to="/login" />;
 };
 
 function App() {
+  // useState stores the current logged-in user's data
   const [user, setUser] = useState(null);
 
+  // useEffect runs when the component first loads
+  // It's like telling React: "When this page loads, do this"
   useEffect(() => {
-    // Check for user in localStorage
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
+    // Get the user ID from sessionStorage
+    const userId = sessionStorage.getItem("userId");
+
+    // If we have a user ID, fetch the full user data from JSON server
+    if (userId) {
+      getUserById(parseInt(userId)).then((userData) => {
+        if (userData) {
+          setUser(userData);
+        }
+      });
     }
-
-    // Listen for storage changes (e.g., logout from another tab)
-    const handleStorageChange = () => {
-      const updatedUser = localStorage.getItem("user");
-      setUser(updatedUser ? JSON.parse(updatedUser) : null);
-    };
-
-    window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
-  }, []);
+  }, []); // The empty array [] means this only runs once when the page loads
 
   return (
+    // Router wraps all our pages and handles navigation between them
     <Router>
       <div className="App">
-        <Navbar user={user} />
+        {/* Navbar shows on all pages, we pass the user data to it */}
+        <Navbar user={user} setUser={setUser} />
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Splash />} />

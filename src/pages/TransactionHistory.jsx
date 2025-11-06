@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import Card from '../components/Card';
 import Input from '../components/Input';
+// Import API function to get user's transactions
+import { getUserTransactions } from '../utils/api';
 
 const TransactionHistory = () => {
   const [transactions, setTransactions] = useState([]);
@@ -9,21 +11,22 @@ const TransactionHistory = () => {
   const [filterType, setFilterType] = useState('all');
   const [isLoading, setIsLoading] = useState(true);
 
+  // useEffect runs when the component loads
+  // It fetches all transactions for the current user from JSON server
   useEffect(() => {
-    // TODO: Fetch transactions from API
-    // Simulate API call
-    setTimeout(() => {
-      const mockTransactions = [
-        { id: 1, type: 'transfer', category: 'sent', amount: 5000, recipient: 'John Doe', date: '2024-01-15', time: '10:30 AM', status: 'completed' },
-        { id: 2, type: 'transfer', category: 'received', amount: 10000, sender: 'Jane Smith', date: '2024-01-14', time: '02:15 PM', status: 'completed' },
-        { id: 3, type: 'airtime', category: 'purchase', amount: 500, network: 'MTN', phone: '08012345678', date: '2024-01-13', time: '09:00 AM', status: 'completed' },
-        { id: 4, type: 'bills', category: 'payment', amount: 2500, billType: 'Electricity', meter: '1234567890', date: '2024-01-12', time: '04:45 PM', status: 'completed' },
-        { id: 5, type: 'transfer', category: 'sent', amount: 3000, recipient: 'Mike Johnson', date: '2024-01-11', time: '11:20 AM', status: 'pending' },
-      ];
-      setTransactions(mockTransactions);
-      setFilteredTransactions(mockTransactions);
+    // Get the current user's ID from sessionStorage
+    const userId = sessionStorage.getItem('userId');
+    
+    if (userId) {
+      // Fetch user's transactions from JSON server
+      getUserTransactions(parseInt(userId)).then((userTransactions) => {
+        setTransactions(userTransactions);
+        setFilteredTransactions(userTransactions);
+        setIsLoading(false);
+      });
+    } else {
       setIsLoading(false);
-    }, 500);
+    }
   }, []);
 
   useEffect(() => {
@@ -58,18 +61,20 @@ const TransactionHistory = () => {
   const getTransactionColor = (transaction) => {
     if (transaction.category === 'received') return 'bg-green-100 text-green-600';
     if (transaction.category === 'sent') return 'bg-red-100 text-red-600';
-    return 'bg-blue-100 text-blue-600';
+    return 'bg-purple-100 text-purple-600';
   };
 
   const getTransactionTitle = (transaction) => {
     if (transaction.type === 'transfer') {
-      return transaction.category === 'sent' ? `Sent to ${transaction.recipient}` : `Received from ${transaction.sender}`;
+      return transaction.category === 'sent' 
+        ? `Sent to ${transaction.recipient || 'Unknown'}` 
+        : `Received from ${transaction.sender || 'Unknown'}`;
     }
     if (transaction.type === 'airtime') {
-      return `${transaction.network} Airtime - ${transaction.phone}`;
+      return `${transaction.network || 'Airtime'} - ${transaction.phoneNumber || ''}`;
     }
     if (transaction.type === 'bills') {
-      return `${transaction.billType} Bill - ${transaction.meter}`;
+      return `${transaction.billType || 'Bill'} - ${transaction.customerId || ''}`;
     }
     return 'Transaction';
   };
@@ -99,7 +104,7 @@ const TransactionHistory = () => {
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1A73E8] focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6B21A8] focus:border-transparent"
               >
                 <option value="all">All Transactions</option>
                 <option value="transfer">Transfers</option>

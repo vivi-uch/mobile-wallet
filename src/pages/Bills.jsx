@@ -1,17 +1,27 @@
 import React, { useState } from 'react';
+// useNavigate is a hook that lets us navigate to different pages
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import Card from '../components/Card';
+// Import API functions to get user data, update balance, and create transaction
+import { getUserById, updateUserBalance, createTransaction } from '../utils/api';
 
 const Bills = () => {
+  // useNavigate() gives us a function to navigate to different pages
   const navigate = useNavigate();
+  
+  // useState stores the form data (bill type, customer ID, amount)
   const [formData, setFormData] = useState({
     billType: '',
     customerId: '',
     amount: '',
   });
+  
+  // errors stores validation errors
   const [errors, setErrors] = useState({});
+  
+  // isLoading tells us if we're processing the bill payment
   const [isLoading, setIsLoading] = useState(false);
 
   const billTypes = [
@@ -35,7 +45,7 @@ const Bills = () => {
     }
   };
 
-  const validateForm = () => {
+  const validateForm = async () => {
     const newErrors = {};
 
     if (!formData.billType) {
@@ -50,6 +60,15 @@ const Bills = () => {
       newErrors.amount = 'Amount is required';
     } else if (parseFloat(formData.amount) <= 0) {
       newErrors.amount = 'Amount must be greater than 0';
+    } else {
+      // Check if user has enough balance
+      const userId = sessionStorage.getItem('userId');
+      if (userId) {
+        const user = await getUserById(parseInt(userId));
+        if (user && user.walletBalance < parseFloat(formData.amount)) {
+          newErrors.amount = 'Insufficient balance';
+        }
+      }
     }
 
     setErrors(newErrors);
@@ -57,20 +76,76 @@ const Bills = () => {
   };
 
   const handleSubmit = async (e) => {
+    // Prevent form from submitting normally
     e.preventDefault();
     
-    if (!validateForm()) {
+    // Validate the form (this also checks if user has enough balance)
+    const isValid = await validateForm();
+    if (!isValid) {
       return;
     }
 
     setIsLoading(true);
     
-    // TODO: API call to pay bill
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      // Get the current user's ID
+      const userId = sessionStorage.getItem('userId');
+      if (!userId) {
+        alert('Please login to continue');
+        navigate('/login');
+        return;
+      }
+      
+      // Get current user data to check balance
+      const user = await getUserById(parseInt(userId));
+      if (!user) {
+        alert('User not found');
+        return;
+      }
+      
+      const billAmount = parseFloat(formData.amount);
+      
+      // Check if user has enough balance
+      if (user.walletBalance < billAmount) {
+        setErrors({ amount: 'Insufficient balance' });
+        setIsLoading(false);
+        return;
+      }
+      
+      // Calculate new balance after bill payment
+      const newBalance = user.walletBalance - billAmount;
+      
+      // Update user's balance in JSON server
+      await updateUserBalance(parseInt(userId), newBalance);
+      
+      // Get bill type label for display
+      const billTypeLabels = {
+        electricity: 'Electricity',
+        water: 'Water',
+        cable: 'Cable TV',
+        internet: 'Internet',
+      };
+      
+      // Create transaction record in JSON server
+      await createTransaction({
+        userId: parseInt(userId),
+        type: 'bills',
+        category: 'payment',
+        amount: billAmount,
+        billType: billTypeLabels[formData.billType] || formData.billType,
+        customerId: formData.customerId,
+        provider: billTypeLabels[formData.billType] || 'Provider',
+      });
+      
+      // Show success message and go to dashboard
       alert('Bill payment successful!');
       navigate('/dashboard');
-    }, 1500);
+    } catch (error) {
+      // Show error if something went wrong
+      alert('Error paying bill. Please make sure the JSON server is running (npm run server)');
+      console.error('Bill payment error:', error);
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -79,7 +154,7 @@ const Bills = () => {
         <div className="mb-8">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center text-gray-600 hover:text-[#1A73E8] mb-4"
+            className="flex items-center text-gray-600 hover:text-[#6B21A8] mb-4"
           >
             <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -104,7 +179,7 @@ const Bills = () => {
                     onClick={() => handleChange({ target: { name: 'billType', value: bill.value } })}
                     className={`p-4 rounded-lg border-2 transition-all ${
                       formData.billType === bill.value
-                        ? 'border-[#1A73E8] bg-blue-50'
+                        ? 'border-[#6B21A8] bg-purple-50'
                         : 'border-gray-200 hover:border-gray-300'
                     }`}
                   >

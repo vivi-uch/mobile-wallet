@@ -1,17 +1,27 @@
 import React, { useState } from 'react';
+// useNavigate is a hook that lets us navigate to different pages
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import Card from '../components/Card';
+// Import API functions to get user data, update balance, and create transaction
+import { getUserById, updateUserBalance, createTransaction } from '../utils/api';
 
 const Airtime = () => {
+  // useNavigate() gives us a function to navigate to different pages
   const navigate = useNavigate();
+  
+  // useState stores the form data (phone number, network, amount)
   const [formData, setFormData] = useState({
     phoneNumber: '',
     network: '',
     amount: '',
   });
+  
+  // errors stores validation errors
   const [errors, setErrors] = useState({});
+  
+  // isLoading tells us if we're processing the airtime purchase
   const [isLoading, setIsLoading] = useState(false);
 
   const networks = [
@@ -44,7 +54,7 @@ const Airtime = () => {
     }));
   };
 
-  const validateForm = () => {
+  const validateForm = async () => {
     const newErrors = {};
 
     if (!formData.phoneNumber.trim()) {
@@ -61,6 +71,15 @@ const Airtime = () => {
       newErrors.amount = 'Amount is required';
     } else if (parseFloat(formData.amount) < 50) {
       newErrors.amount = 'Minimum amount is ₦50';
+    } else {
+      // Check if user has enough balance
+      const userId = sessionStorage.getItem('userId');
+      if (userId) {
+        const user = await getUserById(parseInt(userId));
+        if (user && user.walletBalance < parseFloat(formData.amount)) {
+          newErrors.amount = 'Insufficient balance';
+        }
+      }
     }
 
     setErrors(newErrors);
@@ -68,20 +87,67 @@ const Airtime = () => {
   };
 
   const handleSubmit = async (e) => {
+    // Prevent form from submitting normally
     e.preventDefault();
     
-    if (!validateForm()) {
+    // Validate the form (this also checks if user has enough balance)
+    const isValid = await validateForm();
+    if (!isValid) {
       return;
     }
 
     setIsLoading(true);
     
-    // TODO: API call to purchase airtime
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      // Get the current user's ID
+      const userId = sessionStorage.getItem('userId');
+      if (!userId) {
+        alert('Please login to continue');
+        navigate('/login');
+        return;
+      }
+      
+      // Get current user data to check balance
+      const user = await getUserById(parseInt(userId));
+      if (!user) {
+        alert('User not found');
+        return;
+      }
+      
+      const airtimeAmount = parseFloat(formData.amount);
+      
+      // Check if user has enough balance
+      if (user.walletBalance < airtimeAmount) {
+        setErrors({ amount: 'Insufficient balance' });
+        setIsLoading(false);
+        return;
+      }
+      
+      // Calculate new balance after airtime purchase
+      const newBalance = user.walletBalance - airtimeAmount;
+      
+      // Update user's balance in JSON server
+      await updateUserBalance(parseInt(userId), newBalance);
+      
+      // Create transaction record in JSON server
+      await createTransaction({
+        userId: parseInt(userId),
+        type: 'airtime',
+        category: 'purchase',
+        amount: airtimeAmount,
+        network: formData.network.toUpperCase(),
+        phoneNumber: formData.phoneNumber,
+      });
+      
+      // Show success message and go to dashboard
       alert('Airtime purchased successfully!');
       navigate('/dashboard');
-    }, 1500);
+    } catch (error) {
+      // Show error if something went wrong
+      alert('Error purchasing airtime. Please make sure the JSON server is running (npm run server)');
+      console.error('Airtime purchase error:', error);
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -90,7 +156,7 @@ const Airtime = () => {
         <div className="mb-8">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center text-gray-600 hover:text-[#1A73E8] mb-4"
+            className="flex items-center text-gray-600 hover:text-[#6B21A8] mb-4"
           >
             <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -125,7 +191,7 @@ const Airtime = () => {
                     onClick={() => handleChange({ target: { name: 'network', value: network.value } })}
                     className={`p-4 rounded-lg border-2 transition-all ${
                       formData.network === network.value
-                        ? 'border-[#1A73E8] bg-blue-50'
+                        ? 'border-[#6B21A8] bg-purple-50'
                         : 'border-gray-200 hover:border-gray-300'
                     } ${network.color}`}
                   >
@@ -161,8 +227,8 @@ const Airtime = () => {
                       onClick={() => handleQuickAmount(amount)}
                       className={`px-4 py-2 rounded-lg border transition-all ${
                         formData.amount === amount.toString()
-                          ? 'border-[#1A73E8] bg-blue-50 text-[#1A73E8]'
-                          : 'border-gray-300 text-gray-700 hover:border-[#1A73E8]'
+                          ? 'border-[#6B21A8] bg-purple-50 text-[#6B21A8]'
+                          : 'border-gray-300 text-gray-700 hover:border-[#6B21A8]'
                       }`}
                     >
                       ₦{amount}
