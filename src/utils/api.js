@@ -4,7 +4,7 @@
 
 // The base URL for our JSON server
 // Make sure to run "npm run server" in a separate terminal to start the JSON server
-const API_URL = "http://localhost:8000";
+const API_URL = "https://690c5b266ad3beba00f83c50.mockapi.io/api  ";
 
 // Function to get a user by email
 // This is used for login - we check if the email and password match
