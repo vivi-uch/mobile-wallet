@@ -1,26 +1,19 @@
 import React, { useState } from "react";
-// Link is used to create clickable links to different pages (like <a> tag but for React Router)
-// useNavigate is a hook that lets us navigate programmatically (like clicking a link with code)
-// useLocation is a hook that tells us which page we're currently on
+
 import { Link, useNavigate, useLocation } from "react-router-dom";
 
 const Navbar = ({ user, setUser }) => {
-  // useNavigate() gives us a function to navigate to different pages
-  // Example: navigate('/dashboard') will take user to dashboard
+
   const navigate = useNavigate();
 
-  // useLocation() tells us the current page URL
-  // location.pathname is like "/dashboard" or "/login"
+
   const location = useLocation();
 
-  // useState stores whether the mobile menu is open or closed
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  // Check if we're on login or signup page (we don't show navbar on those pages)
   const isAuthPage =
     location.pathname === "/login" || location.pathname === "/signup";
 
-  // Don't show navbar on login/signup pages
   if (isAuthPage) return null;
 
   // Function to handle logout

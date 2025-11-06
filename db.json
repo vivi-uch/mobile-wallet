@@ -31,6 +31,26 @@
       "walletBalance": 50000,
       "joinDate": "2025-11-03",
       "createdAt": "2025-11-03T21:08:11.846Z"
+    },
+    {
+      "id": "2505",
+      "fullName": "David Agu",
+      "email": "davidagu@gmail.com",
+      "phone": "09034576389",
+      "password": "123456",
+      "walletBalance": 9900,
+      "joinDate": "2025-11-06",
+      "createdAt": "2025-11-06T09:42:35.192Z"
+    },
+    {
+      "id": "c6f0",
+      "fullName": "vivian",
+      "email": "davidagu@gmail.com",
+      "phone": "09037248708",
+      "password": "123456",
+      "walletBalance": 50000,
+      "joinDate": "2025-11-06",
+      "createdAt": "2025-11-06T14:42:47.798Z"
     }
   ],
   "transactions": [
@@ -175,6 +195,47 @@
       "time": "10:32 PM",
       "status": "completed",
       "createdAt": "2025-11-03T21:32:38.066Z"
+    },
+    {
+      "id": "163b",
+      "userId": 2505,
+      "type": "transfer",
+      "category": "sent",
+      "amount": 20000,
+      "recipient": "Account 1234567890",
+      "recipientAccount": "1234567890",
+      "bank": "Fidelity Bank",
+      "description": "Money transfer",
+      "date": "2025-11-06",
+      "time": "10:43 AM",
+      "status": "completed",
+      "createdAt": "2025-11-06T09:43:12.664Z"
+    },
+    {
+      "id": "9cdd",
+      "userId": 2505,
+      "type": "airtime",
+      "category": "purchase",
+      "amount": 20000,
+      "network": "AIRTEL",
+      "phoneNumber": "09037248708",
+      "date": "2025-11-06",
+      "time": "01:09 PM",
+      "status": "completed",
+      "createdAt": "2025-11-06T12:09:43.876Z"
+    },
+    {
+      "id": "2d25",
+      "userId": 2505,
+      "type": "airtime",
+      "category": "purchase",
+      "amount": 100,
+      "network": "AIRTEL",
+      "phoneNumber": "0903 724 8708",
+      "date": "2025-11-06",
+      "time": "01:10 PM",
+      "status": "completed",
+      "createdAt": "2025-11-06T12:10:24.528Z"
     }
   ]
 }
